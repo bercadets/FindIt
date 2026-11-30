@@ -65,5 +65,5 @@ Tested on a nubia Neo 3 (Android 16) and an OPPO F11 (Android 10).
 
 | Name | GitHub |
 |------|--------|
-| Fernandez, John Rommel P. | [@bercadets](https://github.com/bercadets) |
-| Davalos, Nicko Bryan J. | [@nicojin](https://github.com/nicojin) |
+| Fernandez, John Rommel P. | [@nicojin](https://github.com/nicojin) |  
+| Davalos, Nicko Bryan J. | [@bercadets](https://github.com/bercadets) |

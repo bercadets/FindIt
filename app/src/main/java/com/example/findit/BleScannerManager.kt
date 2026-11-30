@@ -58,8 +58,21 @@ class BleScannerManager(
     var isScanning: Boolean = false
         private set
 
+    var targetId: String? = null
+
     private val scanCallback = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
+            val peerId = result.scanRecord
+                ?.getManufacturerSpecificData(BleAdvertiserService.MANUFACTURER_ID)
+                ?.toHexId()
+
+            val currentTarget = targetId?.trim()
+            if (!currentTarget.isNullOrEmpty()) {
+                if (!peerId.equals(currentTarget, ignoreCase = true)) {
+                    return
+                }
+            }
+
             lastSeenMs = SystemClock.elapsedRealtime()
 
             // Moving average over the last few readings
@@ -69,10 +82,6 @@ class BleScannerManager(
 
             // d = 10 ^ ((TxPower - RSSI) / (10 * n))
             val distance = 10.0.pow((TX_POWER_AT_1M - smoothed) / (10.0 * PATH_LOSS_EXPONENT))
-
-            val peerId = result.scanRecord
-                ?.getManufacturerSpecificData(BleAdvertiserService.MANUFACTURER_ID)
-                ?.toHexId()
 
             listener.onReading(Reading(result.rssi, smoothed, distance, peerId))
         }

@@ -1,14 +1,24 @@
 package com.example.findit
 
+import android.bluetooth.BluetoothAdapter
+import android.content.BroadcastReceiver
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.example.findit.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity(), BleScannerManager.Listener {
@@ -20,6 +30,22 @@ class MainActivity : AppCompatActivity(), BleScannerManager.Listener {
     private var pending: Pending? = null
     private var permissionDenied = false
     private var warningAction: (() -> Unit)? = null
+
+    private val bluetoothStateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == BluetoothAdapter.ACTION_STATE_CHANGED) {
+                updateWarning()
+                val state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)
+                if (state == BluetoothAdapter.STATE_OFF) {
+                    stopFinding()
+                    if (binding.switchProtect.isChecked) {
+                        binding.switchProtect.isChecked = false
+                        showProtectState(false)
+                    }
+                }
+            }
+        }
+    }
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
@@ -42,11 +68,28 @@ class MainActivity : AppCompatActivity(), BleScannerManager.Listener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+
         scanner = BleScannerManager(this, this)
-        binding.tvMyId.text = "Your FindIt ID: ${BleAdvertiserService.getOrCreateId(this)}"
+        val myId = BleAdvertiserService.getOrCreateId(this)
+        binding.tvMyId.text = "Your FindIt ID: $myId"
+
+        val copyAction = View.OnClickListener {
+            val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+            val clip = ClipData.newPlainText("FindIt ID", myId)
+            clipboard.setPrimaryClip(clip)
+            Toast.makeText(this, "ID copied to clipboard!", Toast.LENGTH_SHORT).show()
+        }
+        binding.layoutMyId.setOnClickListener(copyAction)
+        binding.btnCopyId.setOnClickListener(copyAction)
 
         binding.switchProtect.setOnClickListener {
             if (binding.switchProtect.isChecked) tryStartProtect() else stopProtect()
@@ -62,6 +105,8 @@ class MainActivity : AppCompatActivity(), BleScannerManager.Listener {
         BleAdvertiserService.stateListener = { running ->
             runOnUiThread { showProtectState(running) }
         }
+        val filter = IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED)
+        registerReceiver(bluetoothStateReceiver, filter)
     }
 
     override fun onResume() {
@@ -73,7 +118,8 @@ class MainActivity : AppCompatActivity(), BleScannerManager.Listener {
     override fun onStop() {
         super.onStop()
         BleAdvertiserService.stateListener = null
-        stopFinding() // scanning only while the app is on screen
+        unregisterReceiver(bluetoothStateReceiver)
+        stopFinding()
     }
 
     // ---------- Protect Mode ----------
@@ -109,8 +155,17 @@ class MainActivity : AppCompatActivity(), BleScannerManager.Listener {
 
     private fun showProtectState(running: Boolean) {
         binding.switchProtect.isChecked = running
-        binding.tvProtectStatus.text =
-            if (running) "Status: ON (broadcasting, even with screen off)" else "Status: OFF"
+        if (running) {
+            binding.tvProtectStatus.text = "Status: ON (Broadcasting)"
+            binding.tvProtectStatus.setTextColor(ContextCompat.getColor(this, R.color.status_on_text))
+            binding.tvProtectStatus.backgroundTintList =
+                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.status_on_bg))
+        } else {
+            binding.tvProtectStatus.text = "Status: OFF"
+            binding.tvProtectStatus.setTextColor(ContextCompat.getColor(this, R.color.status_off_text))
+            binding.tvProtectStatus.backgroundTintList =
+                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.status_off_bg))
+        }
     }
 
     // ---------- Find Mode ----------
@@ -130,15 +185,21 @@ class MainActivity : AppCompatActivity(), BleScannerManager.Listener {
     }
 
     private fun startFinding() {
+        val targetId = binding.etTargetId.text?.toString()?.trim()
+        scanner.targetId = targetId
         if (scanner.start()) {
+            binding.etTargetId.isEnabled = false
             binding.btnFind.text = "Stop Finding"
+            binding.btnFind.setIconResource(R.drawable.ic_stop)
             showSearching()
         }
     }
 
     private fun stopFinding() {
         scanner.stop()
+        binding.etTargetId.isEnabled = true
         binding.btnFind.text = "Start Finding"
+        binding.btnFind.setIconResource(R.drawable.ic_search)
         binding.tvStatus.text = "READY"
         binding.tvStatus.setTextColor(ContextCompat.getColor(this, R.color.freezing_gray))
         binding.tvDistance.text = "Distance: -"
@@ -149,7 +210,8 @@ class MainActivity : AppCompatActivity(), BleScannerManager.Listener {
 
     private fun showSearching() {
         val gray = ContextCompat.getColor(this, R.color.freezing_gray)
-        binding.tvStatus.text = "SEARCHING..."
+        val target = scanner.targetId
+        binding.tvStatus.text = if (!target.isNullOrEmpty()) "LOOKING FOR $target..." else "SEARCHING..."
         binding.tvStatus.setTextColor(gray)
         binding.tvDistance.text = "Distance: -"
         binding.tvRssi.text = "Signal: -"
@@ -175,7 +237,7 @@ class MainActivity : AppCompatActivity(), BleScannerManager.Listener {
         binding.tvStatus.text = label
         binding.tvStatus.setTextColor(color)
         binding.tvDistance.text = "Distance: about ${"%.1f".format(reading.distanceMeters)} m"
-        binding.tvRssi.text = "Signal: $rssi dBm (raw ${reading.rawRssi})"
+        binding.tvRssi.text = "Signal: $rssi dBm (${reading.rawRssi} raw)"
         binding.tvPeerId.text = "Found ID: ${reading.peerId ?: "unknown"}"
         binding.progressSignal.setIndicatorColor(color)
         binding.progressSignal.setProgressCompat(progress, true)
@@ -190,6 +252,7 @@ class MainActivity : AppCompatActivity(), BleScannerManager.Listener {
     override fun onError(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
         binding.btnFind.text = "Start Finding"
+        binding.btnFind.setIconResource(R.drawable.ic_search)
         updateWarning()
     }
 
@@ -205,12 +268,12 @@ class MainActivity : AppCompatActivity(), BleScannerManager.Listener {
         when {
             !PermissionHelper.isBluetoothEnabled(this) -> showWarning(
                 "Bluetooth is turned off. FindIt needs it to work.",
-                "Open Bluetooth settings"
+                "Open Settings"
             ) { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
 
             permissionDenied -> showWarning(
                 "Permission denied. FindIt cannot work without Bluetooth and notification permissions.",
-                "Open app settings"
+                "Open App Settings"
             ) {
                 startActivity(
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)

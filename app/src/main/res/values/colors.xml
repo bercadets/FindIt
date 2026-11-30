@@ -2,10 +2,35 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="hot_red">#E53935</color>
-    <color name="warm_orange">#FB8C00</color>
-    <color name="cold_blue">#1E88E5</color>
-    <color name="freezing_gray">#78909C</color>
-    <color name="warning_bg">#FDECEA</color>
-    <color name="warning_text">#B3261E</color>
+
+    <!-- Material 3 Palette Accent Colors -->
+    <color name="primary">#6750A4</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#EADDFF</color>
+    <color name="on_primary_container">#21005D</color>
+
+    <color name="secondary">#625B71</color>
+    <color name="secondary_container">#E8DEF8</color>
+    <color name="on_secondary_container">#1D192B</color>
+
+    <!-- Signal Proximity Colors -->
+    <color name="hot_red">#D32F2F</color>
+    <color name="hot_red_container">#FFDAD6</color>
+    <color name="warm_orange">#E65100</color>
+    <color name="warm_orange_container">#FFE0B2</color>
+    <color name="cold_blue">#0288D1</color>
+    <color name="cold_blue_container">#E1F5FE</color>
+    <color name="freezing_gray">#546E7A</color>
+    <color name="freezing_gray_container">#ECEFF1</color>
+
+    <!-- Status Badges -->
+    <color name="status_on_bg">#E8F5E9</color>
+    <color name="status_on_text">#1B5E20</color>
+    <color name="status_off_bg">#F5F5F5</color>
+    <color name="status_off_text">#616161</color>
+
+    <!-- Warning Colors -->
+    <color name="warning_bg">#F9DEDC</color>
+    <color name="warning_text">#410E0B</color>
+    <color name="warning_border">#F2B8B5</color>
 </resources>

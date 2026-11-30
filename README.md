@@ -18,6 +18,7 @@ FindIt helps you find a phone you misplaced nearby, such as in a room, a bag or 
 
 - 📱 **Protect Mode:** turn this on in the phone you might lose. It sends a small Bluetooth signal, even with the screen off.
 - 🔍 **Find Mode:** use this on a second phone. It picks up the signal and shows how close the lost phone is.
+- 🎯 **Target ID (optional):** type the lost phone's FindIt ID to look for that phone only. Tap the copy button to copy your own ID.
 
 | Level | Distance | Meaning |
 |-------|----------|---------|
@@ -34,8 +35,8 @@ FindIt helps you find a phone you misplaced nearby, such as in a room, a bag or 
 
 1. Clone this repo and open the folder in Android Studio.
 2. Connect a phone and click **Run ▶**. Do this for both phones.
-3. **Phone A:** turn on *Protect this phone*.
-4. **Phone B:** tap **Start Finding** and walk toward HOT.
+3. **Phone A:** turn on *Protect this phone* and note its FindIt ID.
+4. **Phone B:** type that ID (or leave the box empty), tap **Start Finding**, and walk toward HOT.
 
 > 💡 On Android 11 or lower, the finder phone might need its Location turned on.
 
@@ -50,12 +51,15 @@ Tested on a nubia Neo 3 (Android 16) and an OPPO F11 (Android 10).
 | Detection time | ✅ About 1 s |
 | Hot/cold accuracy | ✅ 85% correct |
 | Signal lost and recovered | ✅ Works |
+| Find a specific ID | ✅ Only the typed ID is found |
 
 ---
 
 ## Known Limitations
 
-- Can't tell two protected phones apart.
+- No phone notification when Bluetooth is turned off during Protect Mode. The red card only shows inside the app.
+- On Android 10, turning Bluetooth off while finding can close the app.
+- With the ID box empty, readings from two protected phones can mix.
 - Distance is only approximate.
 - Protect Mode stops after the phone restarts.
 

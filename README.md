@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/Bluetooth-Low%20Energy-0082FC?style=for-the-badge&logo=bluetooth&logoColor=white">
 </p>
 
-FindIt helps you find a phone you misplaced nearby, such as in a room, a bag or a building. One phone sends a Bluetooth signal, and a second phone follows it, hot-and-cold style. You don't need internet, GPS, pairing or an account.
+FindIt helps you find a phone you misplaced nearby, such as in a room, a bag or a building. One phone sends a Bluetooth signal, and a second phone follows it, showing how close you're getting as you walk. You don't need internet, GPS, pairing or an account.
 
 ---
 
@@ -49,7 +49,7 @@ Tested on a nubia Neo 3 (Android 16) and an OPPO F11 (Android 10).
 | Test | Result |
 |------|--------|
 | Detection time | ✅ About 1 s |
-| Hot/cold accuracy | ✅ 85% correct |
+| Level accuracy | ✅ 85% correct |
 | Signal lost and recovered | ✅ Works |
 | Find a specific ID | ✅ Only the typed ID is found |
 

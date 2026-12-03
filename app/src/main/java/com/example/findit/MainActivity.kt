@@ -223,11 +223,12 @@ class MainActivity : AppCompatActivity(), BleScannerManager.Listener {
 
     override fun onReading(reading: BleScannerManager.Reading) {
         val rssi = reading.smoothedRssi
-        val (label, colorRes) = when {
-            rssi >= -55 -> "HOT" to R.color.hot_red
-            rssi >= -70 -> "WARM" to R.color.warm_orange
-            rssi >= -85 -> "COLD" to R.color.cold_blue
-            else -> "FREEZING" to R.color.freezing_gray
+        // Same signal bands as before, with clearer words and a tip
+        val (label, tip, colorRes) = when {
+            rssi >= -55 -> Triple("RIGHT HERE", "Within arm's reach. Check bags and pockets.", R.color.hot_red)
+            rssi >= -70 -> Triple("VERY CLOSE", "Look around you.", R.color.warm_orange)
+            rssi >= -85 -> Triple("NEARBY", "In this area. Walk slowly.", R.color.cold_blue)
+            else -> Triple("FAR AWAY", "Weak signal. Try another spot.", R.color.freezing_gray)
         }
         val color = ContextCompat.getColor(this, colorRes)
 
@@ -236,7 +237,7 @@ class MainActivity : AppCompatActivity(), BleScannerManager.Listener {
 
         binding.tvStatus.text = label
         binding.tvStatus.setTextColor(color)
-        binding.tvDistance.text = "Distance: about ${"%.1f".format(reading.distanceMeters)} m"
+        binding.tvDistance.text = "About ${"%.1f".format(reading.distanceMeters)} m away\n$tip"
         binding.tvRssi.text = "Signal: $rssi dBm (${reading.rawRssi} raw)"
         binding.tvPeerId.text = "Found ID: ${reading.peerId ?: "unknown"}"
         binding.progressSignal.setIndicatorColor(color)
@@ -245,8 +246,8 @@ class MainActivity : AppCompatActivity(), BleScannerManager.Listener {
 
     override fun onSignalLost() {
         showSearching()
-        binding.tvStatus.text = "FREEZING"
-        binding.tvDistance.text = "Signal lost. Walk around slowly."
+        binding.tvStatus.text = "SIGNAL LOST"
+        binding.tvDistance.text = "Walk around slowly to find it again."
     }
 
     override fun onError(message: String) {

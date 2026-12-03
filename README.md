@@ -20,12 +20,12 @@ FindIt helps you find a phone you misplaced nearby, such as in a room, a bag or 
 - 🔍 **Find Mode:** use this on a second phone. It picks up the signal and shows how close the lost phone is.
 - 🎯 **Target ID (optional):** type the lost phone's FindIt ID to look for that phone only. Tap the copy button to copy your own ID.
 
-| Level | Distance | Meaning |
-|-------|----------|---------|
-| 🔴 **HOT** | under 0.4 m | Very close |
-| 🟠 **WARM** | under 1.6 m | Close |
-| 🔵 **COLD** | under 6 m | In the area |
-| ⚪ **FREEZING** | over 6 m | Far away, or signal lost |
+| Level | Distance | What to do |
+|-------|----------|------------|
+| 🔴 **RIGHT HERE** | under 0.4 m | Within arm's reach. Check bags and pockets. |
+| 🟠 **VERY CLOSE** | under 1.6 m | Look around you. |
+| 🔵 **NEARBY** | under 6 m | In this area. Walk slowly. |
+| ⚪ **FAR AWAY** | over 6 m | Weak signal. Try another spot. |
 
 ---
 
@@ -36,7 +36,7 @@ FindIt helps you find a phone you misplaced nearby, such as in a room, a bag or 
 1. Clone this repo and open the folder in Android Studio.
 2. Connect a phone and click **Run ▶**. Do this for both phones.
 3. **Phone A:** turn on *Protect this phone* and note its FindIt ID.
-4. **Phone B:** type that ID (or leave the box empty), tap **Start Finding**, and walk toward HOT.
+4. **Phone B:** type that ID (or leave the box empty), tap **Start Finding**, and walk until it says RIGHT HERE.
 
 > 💡 On Android 11 or lower, the finder phone might need its Location turned on.
 
